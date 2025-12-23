@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vision Pulse - Live Detection</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg fixed-top shadow-sm">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="dashboard.html">
+                <i class="fas fa-eye me-2"></i>
+                <span style="letter-spacing: -1px;">VISION<span style="opacity: 0.8">PULSE</span></span>
+            </a>
+            <div class="ms-auto d-flex align-items-center gap-4">
+                <div
+                    class="user-profile d-none d-md-flex align-items-center gap-3 px-3 py-2 bg-light rounded-pill border">
+                    <div class="avatar bg-primary text-white fw-bold shadow-sm"
+                        style="width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.85rem;">
+                        U</div>
+                    <span id="user-name" class="small fw-bold text-dark">User</span>
+                </div>
+                <button class="btn-logout" onclick="logout()">
+                    <i class="fas fa-power-off"></i> Logout
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <a href="dashboard.html" class="nav-item">
+            <i class="fas fa-chart-line"></i> Control Center
+        </a>
+        <a href="train.html" class="nav-item">
+            <i class="fas fa-brain"></i> Model Training
+        </a>
+        <a href="predict.html" class="nav-item active">
+            <i class="fas fa-expand-arrows-alt"></i> Live Detection
+        </a>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <div class="header animate-fade-up">
+            <h1 class="display-4 fw-bold">Live Detection Hub</h1>
+            <p class="text-muted lead">Execute real-time inference on imagery for instant object classification and
+                spatial mapping.</p>
+        </div>
+
+        <div id="alert-placeholder"></div>
+
+        <div class="row g-5">
+            <div class="col-lg-5">
+                <div class="glass-card animate-fade-up" style="animation-delay: 0.1s; border-radius: 32px;">
+                    <div class="d-flex align-items-center mb-5">
+                        <div class="stat-icon bg-secondary text-white shadow-sm me-3"
+                            style="width: 60px; height: 60px; font-size: 1.8rem; border-radius: 20px;"><i
+                                class="fas fa-crosshairs"></i></div>
+                        <h3 class="fw-bold mb-0 text-dark">Detection Node</h3>
+                    </div>
+
+                    <form id="predict-form">
+                        <div class="mb-5">
+                            <label class="form-label h6 fw-bold text-primary mb-3">ACTIVE DETECTION MODEL</label>
+                            <select class="form-select py-3 shadow-sm" id="model-select" required
+                                style="border-radius: 18px; font-weight: 600;">
+                                <option value="elite">Elite Architecture (Max Accuracy)</option>
+                                <option value="pro">Pro Vision (Real-Time)</option>
+                                <option value="small">Efficiency Core (Mobile Opt)</option>
+                                <option value="nano">Ultra Fast (Fastest)</option>
+                            </select>
+                        </div>
+
+                        <div class="mb-5 text-center">
+                            <label class="form-label h6 fw-bold text-primary mb-3 d-block text-start">INPUT FEED</label>
+                            <div class="upload-zone shadow-sm" id="drop-zone"
+                                style="border-radius: 32px; border: 3px dashed var(--secondary);">
+                                <i class="fas fa-image fa-4x mb-4" style="color: var(--secondary);"></i>
+                                <h4 class="fw-bold text-dark">Drop Image Here</h4>
+                                <p class="lead text-muted mb-0">Drag your image or <span class="text-secondary fw-bold"
+                                        style="cursor: pointer; text-decoration: underline;">select file</span></p>
+                                <input type="file" id="file-input" accept=".jpg,.jpeg,.png" style="display: none;"
+                                    required>
+                            </div>
+                        </div>
+
+                        <button id="analyze-btn" class="btn btn-primary w-100 py-4 h5 fw-bold shadow-lg" type="submit"
+                            disabled style="background: var(--secondary-gradient); border-radius: 20px;">
+                            <i class="fas fa-bolt-lightning me-3"></i> INITIATE SCAN
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <div class="col-lg-7">
+                <div class="glass-card h-100 animate-fade-up" style="animation-delay: 0.2s; border-radius: 32px;">
+                    <div id="placeholder-ui" class="text-center py-5">
+                        <div class="mb-5">
+                            <i class="fas fa-microscope fa-5x opacity-10"
+                                style="padding: 60px; border: 3px dashed #e2e8f0; border-radius: 50%;"></i>
+                        </div>
+                        <h2 class="text-muted fw-bold">Scan Engine Standby</h2>
+                        <p class="lead text-muted">Awaiting imagery for high-precision object classification.</p>
+                    </div>
+
+                    <div id="processing-ui" style="display: none;">
+                        <div class="preview-container shadow-lg border-0" style="border-radius: 28px;">
+                            <img src="" id="img-preview" class="w-100 d-block" alt="Preview">
+                        </div>
+                        <div class="mt-5 d-flex align-items-center justify-content-center gap-4 text-secondary"
+                            id="status-text">
+                            <div class="spinner-border" role="status" style="width: 2.5rem; height: 2.5rem;"></div>
+                            <h4 class="fw-bold mb-0">Analyzing spatial layers...</h4>
+                        </div>
+                    </div>
+
+                    <div id="final-results" style="display: none;">
+                        <h3 class="fw-bold mb-5 d-flex align-items-center text-dark">
+                            <div class="stat-icon bg-success text-white shadow-sm me-3"
+                                style="width: 50px; height: 50px; font-size: 1.5rem; border-radius: 15px;"><i
+                                    class="fas fa-bullseye text-white"></i></div>
+                            <span>Detection Results</span>
+                        </h3>
+
+                        <div class="row g-4 mb-5">
+                            <div class="col-6">
+                                <div class="p-4 rounded-4 shadow-sm border" style="background: #f8fafc;">
+                                    <p class="small fw-bold text-primary mb-2 text-uppercase">Predicted Class</p>
+                                    <h2 id="result-class" class="fw-bold mb-0 text-dark">Object</h2>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <div class="p-4 rounded-4 shadow-sm border" style="background: #f8fafc;">
+                                    <p class="small fw-bold text-success mb-2 text-uppercase">Confidence Rate</p>
+                                    <h2 id="result-confidence" class="fw-bold mb-0 text-success">0%</h2>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mt-5 p-4 rounded-4 bg-light border text-center shadow-sm">
+                            <h6 class="text-muted mb-0"><i class="fas fa-check-double text-primary me-2"></i> Detection
+                                logged for <span class="fw-bold text-dark" id="log-user-email">...</span></h6>
+                        </div>
+
+                        <button class="btn btn-outline w-100 mt-5 py-4 h5 fw-bold" onclick="resetUI()"
+                            style="border-radius: 20px; border-width: 2px;">
+                            <i class="fas fa-rotate-right me-3"></i> SCAN NEW IMAGE
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        const API_BASE = 'http://127.0.0.1:8000/api';
+        const currentUser = JSON.parse(localStorage.getItem('currentUser'));
+
+        if (!currentUser) window.location.href = 'signin.html';
+        else {
+            document.getElementById('user-name').textContent = currentUser.first_name || 'User';
+            document.getElementById('log-user-email').textContent = currentUser.email;
+            document.querySelector('.avatar').textContent = (currentUser.first_name || 'U')[0].toUpperCase();
+        }
+
+        const dropZone = document.getElementById('drop-zone');
+        const fileInput = document.getElementById('file-input');
+        const previewImg = document.getElementById('img-preview');
+        const analyzeBtn = document.getElementById('analyze-btn');
+
+        dropZone.addEventListener('click', () => fileInput.click());
+        fileInput.addEventListener('change', function () { if (this.files[0]) handleFile(this.files[0]); });
+        dropZone.addEventListener('dragover', (e) => { e.preventDefault(); dropZone.style.background = '#f0f9ff'; dropZone.style.borderColor = 'var(--secondary)'; });
+        dropZone.addEventListener('dragleave', () => { dropZone.style.background = '#f8fafc'; dropZone.style.borderColor = 'var(--secondary)'; });
+        dropZone.addEventListener('drop', (e) => {
+            e.preventDefault(); dropZone.style.background = '#f8fafc';
+            if (e.dataTransfer.files[0]) { fileInput.files = e.dataTransfer.files; handleFile(e.dataTransfer.files[0]); }
+        });
+
+        function handleFile(file) {
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                previewImg.src = e.target.result;
+                document.getElementById('placeholder-ui').style.display = 'none';
+                document.getElementById('processing-ui').style.display = 'block';
+                document.getElementById('final-results').style.display = 'none';
+                analyzeBtn.disabled = false;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function logout() { localStorage.removeItem('currentUser'); window.location.href = 'signin.html'; }
+        function resetUI() {
+            document.getElementById('final-results').style.display = 'none';
+            document.getElementById('placeholder-ui').style.display = 'block';
+            document.getElementById('processing-ui').style.display = 'none';
+            fileInput.value = ''; analyzeBtn.disabled = true;
+        }
+
+        document.getElementById('predict-form').addEventListener('submit', async (e) => {
+            e.preventDefault(); const file = fileInput.files[0]; if (!file) return;
+            analyzeBtn.disabled = true;
+            document.getElementById('status-text').style.display = 'flex';
+            const formData = new FormData();
+            formData.append('file', file); formData.append('user_id', currentUser.id);
+            try {
+                const res = await fetch(`${API_BASE}/predict`, { method: 'POST', body: formData });
+                const data = await res.json();
+                setTimeout(() => {
+                    if (data.success) {
+                        document.getElementById('processing-ui').style.display = 'none';
+                        document.getElementById('final-results').style.display = 'block';
+                        document.getElementById('result-class').textContent = data.prediction;
+                        document.getElementById('result-confidence').textContent = data.confidence;
+                    } else { alert(data.message); resetUI(); }
+                }, 1800);
+            } catch (e) { alert('Core Timeout'); resetUI(); }
+        });
+    </script>
+</body>
+
+</html>

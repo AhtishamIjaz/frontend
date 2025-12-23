@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Neural Forge - Registration</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body style="display: flex; align-items: center; justify-content: center; min-height: 100vh; padding: 20px;">
+    <div class="glass-card animate-fade-up" style="max-width: 500px; width: 100%; padding: 3rem;">
+        <div class="text-center mb-5">
+            <div class="mb-3" style="font-size: 2.5rem; color: var(--primary);">
+                <i class="fas fa-cubes-stacked"></i>
+            </div>
+            <h2 class="fw-bold">Forge Identity</h2>
+            <p class="text-muted small">Establish a new node in the neural network.</p>
+        </div>
+
+        <div id="alert-placeholder"></div>
+
+        <form id="signup-form">
+            <div class="row g-2">
+                <div class="col-6 mb-3">
+                    <label class="form-label text-uppercase extra-small fw-bold">First Name</label>
+                    <input type="text" class="form-control" id="firstName" required placeholder="John">
+                </div>
+                <div class="col-6 mb-3">
+                    <label class="form-label text-uppercase extra-small fw-bold">Last Name</label>
+                    <input type="text" class="form-control" id="lastName" required placeholder="Doe">
+                </div>
+            </div>
+            <div class="mb-3">
+                <label class="form-label text-uppercase extra-small fw-bold">Neural ID (Email)</label>
+                <input type="email" class="form-control" id="email" required placeholder="name@domain.com">
+            </div>
+            <div class="mb-4">
+                <label class="form-label text-uppercase extra-small fw-bold">Access Key (Password)</label>
+                <input type="password" class="form-control" id="password" required placeholder="••••••••">
+            </div>
+            <button type="submit" class="btn btn-primary w-100 py-3 fw-bold">CREATE IDENTITY</button>
+            <div class="text-center mt-4">
+                <p class="small text-muted mb-0">Already initialized? <a href="signin.html"
+                        class="text-primary fw-bold text-decoration-none">Authorize Access</a></p>
+                <a href="index.html" class="small text-muted text-decoration-none mt-2 d-block">Return to Surface</a>
+            </div>
+        </form>
+    </div>
+
+    <script>
+        const API_BASE = 'http://127.0.0.1:8000/api';
+        function showAlert(msg, type = 'danger') {
+            const p = document.getElementById('alert-placeholder');
+            p.innerHTML = `<div class="alert alert-${type} py-2 small text-center rounded-3 border-0 mb-4">${msg}</div>`;
+        }
+        document.getElementById('signup-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const btn = e.target.querySelector('button');
+            btn.disabled = true;
+            try {
+                const res = await fetch(`${API_BASE}/signup`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        first_name: document.getElementById('firstName').value,
+                        last_name: document.getElementById('lastName').value,
+                        email: document.getElementById('email').value,
+                        password: document.getElementById('password').value
+                    })
+                });
+                const data = await res.json();
+                if (data.success) {
+                    showAlert('Identity forged. Redirecting...', 'success');
+                    setTimeout(() => window.location.href = 'signin.html', 1500);
+                } else showAlert(data.message);
+            } catch (error) { showAlert('Core Offline'); }
+            finally { btn.disabled = false; }
+        });
+    </script>
+</body>
+
+</html>

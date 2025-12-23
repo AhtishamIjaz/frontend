@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Neural Forge - Login</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body style="display: flex; align-items: center; justify-content: center; min-height: 100vh; padding: 20px;">
+    <div class="glass-card animate-fade-up" style="max-width: 450px; width: 100%; padding: 3rem;">
+        <div class="text-center mb-5">
+            <div class="mb-3" style="font-size: 2.5rem; color: var(--primary);">
+                <i class="fas fa-cubes-stacked"></i>
+            </div>
+            <h2 class="fw-bold">Neural<span class="text-primary">Forge</span></h2>
+            <p class="text-muted small">Authorize access to the neural core.</p>
+        </div>
+
+        <div id="alert-placeholder"></div>
+        <!-- Alert placeholder for errohr messages -->
+
+        <form id="signin-form">
+            <div class="mb-3">
+                <label class="form-label">IDENTIFIER</label>
+                <input type="email" class="form-control" id="email" required placeholder="name@domain.com">
+            </div>
+            <div class="mb-4">
+                <label class="form-label">ACCESS KEY</label>
+                <input type="password" class="form-control" id="password" required placeholder="••••••••">
+            </div>
+            <button type="submit" class="btn btn-primary w-100 py-3 fw-bold">AUTHORIZE</button>
+            <div class="text-center mt-4">
+                <p class="small text-muted mb-0">Unrecognized ID? <a href="signup.html"
+                        class="text-primary fw-bold text-decoration-none">Forge Account</a></p>
+                <a href="index.html" class="small text-muted text-decoration-none mt-2 d-block">Return to Surface</a>
+            </div>
+        </form>
+    </div>
+
+    <script>
+        const API_BASE = 'http://127.0.0.1:8000/api';
+        function showAlert(msg) {
+            const p = document.getElementById('alert-placeholder');
+            p.innerHTML = `<div class="alert alert-danger py-2 small text-center rounded-3 border-0 mb-4">${msg}</div>`;
+        }
+        document.getElementById('signin-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const btn = e.target.querySelector('button');
+            btn.disabled = true;
+            try {
+                const res = await fetch(`${API_BASE}/signin`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email: document.getElementById('email').value, password: document.getElementById('password').value })
+                });
+                const data = await res.json();
+                if (data.success) {
+                    localStorage.setItem('currentUser', JSON.stringify(data.user));
+                    localStorage.setItem('token', data.token);
+                    window.location.href = 'dashboard.html';
+                } else showAlert(data.message);
+            } catch (error) { showAlert('Core Offline'); }
+            finally { btn.disabled = false; }
+        });
+    </script>
+</body>
+
+</html>
